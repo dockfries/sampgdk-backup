@@ -55,6 +55,8 @@
 [native] float NPC_GetVehicleHealth(int npcid);
 [native] int NPC_GetVehicleHydraThrusters(int npcid);
 [native] int NPC_GetVehicleID(int npcid);
+[native] bool NPC_GetVehiclePos(int npcid, [out] float x, [out] float y, [out] float z);
+[native] bool NPC_GetVehicleRot(int npcid, [out] float x, [out] float y, [out] float z);
 [native] int NPC_GetVehicleSeat(int npcid);
 [native] float NPC_GetVehicleTrainSpeed(int npcid);
 [native] int NPC_GetVelocity(int npcid, [out] float x, [out] float y, [out] float z);
@@ -134,6 +136,8 @@
 [native] int NPC_SetVehicleGearState(int npcid, int gearState);
 [native] int NPC_SetVehicleHealth(int npcid, float health);
 [native] int NPC_SetVehicleHydraThrusters(int npcid, int direction);
+[native] bool NPC_SetVehiclePos(int npcid, float x, float y, float z);
+[native] bool NPC_SetVehicleRot(int npcid, float x, float y, float z);
 [native] int NPC_SetVehicleTrainSpeed(int npcid, float speed);
 [native] int NPC_SetVelocity(int npcid, float x, float y, float z);
 [native] int NPC_SetVirtualWorld(int npcid, int virtualWorld);
