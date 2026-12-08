@@ -7,7 +7,9 @@ rem
 rem If no directory is given the deps/omp-stdlib submodule is used, so a
 rem plain `extract_all.bat` works after `git submodule update --init`.
 setlocal EnableDelayedExpansion
-cd /d D:\Work\sampgdk-backup\scripts
+rem Run from this script's directory so the relative paths below (and the
+rem plain `python extract_omp_natives.py` call) work wherever it is checked out.
+cd /d "%~dp0"
 
 if "%~1"=="" (
   set "INC=%~dp0..\deps\omp-stdlib"
