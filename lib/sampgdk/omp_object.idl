@@ -17,7 +17,6 @@
 [native] int GetObjectType(int playerid, int objectid);
 [native] bool GetPlayerAttachedObject(int playerid, int index, [out] int modelid, [out] int bone, [out] float offsetX, [out] float offsetY, [out] float offsetZ, [out] float rotationX, [out] float rotationY, [out] float rotationZ, [out] float scaleX, [out] float scaleY, [out] float scaleZ, [out] int materialColour1, [out] int materialColour2);
 [native] int GetPlayerCameraTargetPlayerObj(int playerid);
-[native] int GetPlayerCameraTargetPlayerObject(int playerid);
 [native] bool GetPlayerObjectAttachedData(int playerid, int objectid, [out] int parentVehicle, [out] int parentObject, [out] int parentPlayer);
 [native] bool GetPlayerObjectAttachedOffset(int playerid, int objectid, [out] float offsetX, [out] float offsetY, [out] float offsetZ, [out] float rotationX, [out] float rotationY, [out] float rotationZ);
 [native] float GetPlayerObjectDrawDistance(int playerid, int objectid);
@@ -36,4 +35,3 @@
 [native] bool SetObjectMoveSpeed(int objectid, float speed);
 [native] bool SetObjectsDefaultCameraCollision(bool disable);
 [native] bool SetPlayerObjectMoveSpeed(int playerid, int objectid, float speed);
-[native] bool SetPlayerObjectNoCameraCollision(int playerid, int objectid);

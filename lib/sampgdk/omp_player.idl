@@ -3,7 +3,7 @@
 [native] bool ArePlayerWeaponsAllowed(int playerid);
 [native] bool ClearPlayerWorldBounds(int playerid);
 [native] int GetDefaultPlayerColour(int playerid);
-[native] bool GetGameText(int playerid, int style, [out] string message, int len, int time, int remaining);
+[native] bool GetGameText(int playerid, int style, [out] string message, int len, [out] int time, [out] int remaining);
 [native] int GetPlayerAnimFlags(int playerid);
 [native] int GetPlayerBuildingsRemoved(int playerid);
 [native] int GetPlayerCustomSkin(int playerid);

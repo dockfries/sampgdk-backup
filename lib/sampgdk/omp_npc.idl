@@ -30,7 +30,7 @@
 [native] int NPC_GetFightingStyle(int npcid);
 [native] float NPC_GetHealth(int npcid);
 [native] int NPC_GetInterior(int npcid);
-[native] int NPC_GetKeys(int npcid, [out] int upAnddown, [out] int leftandRight, [out] int keys);
+[native] int NPC_GetKeys(int npcid, [out] int upAndDown, [out] int leftAndRight, [out] int keys);
 [native] bool NPC_GetNodeInfo(int nodeid, [out] int vehnodes, [out] int pednodes, [out] int navinode);
 [native] int NPC_GetNodePointCount(int nodeid);
 [native] bool NPC_GetNodePointPosition(int nodeid, [out] float x, [out] float y, [out] float z);
