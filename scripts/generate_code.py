@@ -251,6 +251,16 @@ def _docs_name(name):
     return name + '_Modern'
   return name
 
+# Name the native is registered under. A `[alias("Other")]` function keeps its
+# own name in the C API but forwards to Other: open.mp declares names longer
+# than Pawn's 31-character limit that way, and only the short name exists on
+# the server.
+def _native_name(func):
+  alias = func.get_attr('alias').value
+  if alias is not None:
+    return alias.data
+  return func.name
+
 def generate_native_doc_comment(file, func):
   file.write('/**\n')
   file.write(' * \\ingroup natives\n')
@@ -297,7 +307,7 @@ def generate_native_impl(file, func):
     file.write('  sampgdk_log_debug("%s()");\n' % func.name)
 
   file.write('  native = sampgdk_native_find_flexible("%s", native);\n' %
-             func.name)
+             _native_name(func))
 
   if func.params:
     for pprev, p, pnext in previous_and_next(func.params):

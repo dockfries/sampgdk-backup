@@ -7,6 +7,7 @@ LIB = os.path.join(HERE, '..', 'lib', 'sampgdk')
 EXTRACTED = os.path.join(HERE, '..', 'extracted_natives')
 
 NATIVE_RE = re.compile(r'\[native[^\]]*\]\s+[A-Za-z_][A-Za-z_0-9]*\s+([A-Za-z_][A-Za-z_0-9]*)\s*\(')
+ALIAS_RE = re.compile(r'alias\("([^"]+)"\)')
 
 # Gather all native names already in sampgdk IDLs (a_*.idl in lib/sampgdk)
 existing = set()
@@ -39,22 +40,47 @@ PAWN_BUILTINS = {
     'ACos','ASin','ATan','ATan2',
 }
 
-out_dir = LIB
-total_new = 0
+# Read every module first: an alias forwards to a native that may be declared
+# in a different module, so the set of names the API exposes is only known
+# once all modules have been parsed.
+modules = {}
 for path in sorted(glob.glob(os.path.join(EXTRACTED, 'omp_*.idl'))):
     module = re.match(r'omp_([a-z_]+)\.idl$', path.replace('\\', '/').split('/')[-1]).group(1)
     natives = {}
     with open(path, encoding='utf-8') as f:
         for line in f:
             line = line.strip()
-            if not line.startswith('[native]'):
+            if not line.startswith('[native'):
                 continue
             m = NATIVE_RE.search(line)
-            if m:
-                natives.setdefault(m.group(1), line)
+            if not m:
+                continue
+            alias = ALIAS_RE.search(line)
+            natives.setdefault(m.group(1), (line, alias.group(1) if alias else None))
+    modules[module] = natives
 
-    new = {k: v for k, v in natives.items()
-           if k not in existing and k not in PAWN_BUILTINS and not k.endswith('f')}
+# Names that are kept no matter what; used to validate alias targets.
+kept = {}
+for module, natives in modules.items():
+    for name, (line, alias_target) in natives.items():
+        if name in existing or name in PAWN_BUILTINS:
+            continue
+        kept[name] = alias_target
+
+available = existing | set(kept)
+
+out_dir = LIB
+total_new = 0
+for module, natives in modules.items():
+    new = {}
+    for name, (line, alias_target) in natives.items():
+        if name not in kept:
+            continue
+        # A forwarded alias is only useful if sampgdk exposes the native it
+        # forwards to; otherwise the wrapper would call a stub forever.
+        if alias_target is not None and alias_target not in available:
+            continue
+        new[name] = line
 
     out_path = '%s/omp_%s.idl' % (out_dir, module)
     with open(out_path, 'w', encoding='utf-8') as f:

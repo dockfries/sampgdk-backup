@@ -9,6 +9,8 @@ Follows the conventions of the existing sampgdk IDL files:
   - Default values are preserved when they are plain constants, dropped otherwise
   - Natives that cannot be represented (varargs {...:...}, #property accessors,
     true multi-dimensional arrays) are skipped with a warning
+  - Pawn aliases of a registered native (`native X(...) = Y;`) are forwarded
+    when the alias spells a name longer than the Pawn name limit, see below
 """
 import re
 import sys
@@ -24,6 +26,14 @@ TAG_MAP = {
 # code (sampgdk's cell, and the `string` type name). They get a trailing
 # underscore so the generated C compiles.
 RESERVED_PARAM_NAMES = {'cell', 'string'}
+
+# Pawn's default symbol name limit (__namemax). open.mp spells the names that
+# exceed it as aliases of a shorter registered native, e.g.
+#   native bool:SetPlayerObjectNoCameraCollision(playerid, objectid) = SetPlayerObjectNoCameraCol;
+# Scripts compiled with a larger limit get the long spelling, but the server
+# only ever registers the short name. sampgdk keeps the long name in the C API
+# (it has no such limit) and forwards it to the registered native.
+PAWN_NAME_LIMIT = 31
 
 def split_params(s):
     """Split a Pawn parameter list on top-level commas (ignore commas inside
@@ -129,23 +139,25 @@ def convert(src, dst):
         if decl.endswith(';'):
             decl = decl[:-1].strip()
 
-        # alias: `native X(...) = Y;` — X is a compile-time alias for the
-        # real native Y. Only Y is registered by the server, so X must be
-        # skipped entirely (a wrapper that calls X would fail at runtime).
-        eq = decl.find('=')
+        # alias: `native X(...) = Y;` — X is a compile-time alias for the real
+        # native Y, so the server only registers Y. A wrapper that called X
+        # would never resolve at runtime; the two cases are handled below,
+        # once the alias name is known.
+        alias_target = None
+        depth = 0
+        eq = -1
+        for i, ch in enumerate(decl):
+            if ch == '(':
+                depth += 1
+            elif ch == ')':
+                depth -= 1
+            elif ch == '=' and depth == 0:
+                eq = i
+                break
         if eq >= 0:
-            # find '=' that is outside parens
-            depth = 0
-            real_eq = -1
-            for i, ch in enumerate(decl):
-                if ch == '(':
-                    depth += 1
-                elif ch == ')':
-                    depth -= 1
-                elif ch == '=' and depth == 0:
-                    real_eq = i
-                    break
-            if real_eq >= 0:
+            alias_target = decl[eq + 1:].strip()
+            decl = decl[:eq].strip()
+            if not re.match(r'^[A-Za-z_][A-Za-z_0-9]*$', alias_target):
                 skipped.append((decl[:60], 'alias'))
                 continue
 
@@ -258,7 +270,18 @@ def convert(src, dst):
         if saw_default and not defaults_contiguous:
             params = [re.sub(r'\s*=\s*[^=]*$', '', p).strip() for p in params]
 
-        out.append('[native] %s %s(%s);' % (ret_type, name, ', '.join(params)))
+        if alias_target is not None:
+            if len(name) <= PAWN_NAME_LIMIT:
+                # Alternate (usually legacy) spelling of a native that is
+                # already generated under its registered name — forwarding it
+                # would only duplicate the C API.
+                skipped.append((name, 'alias'))
+                continue
+            attrs = '[native, alias("%s")]' % alias_target
+        else:
+            attrs = '[native]'
+
+        out.append('%s %s %s(%s);' % (attrs, ret_type, name, ', '.join(params)))
 
     with open(dst, 'w', encoding='utf-8') as f:
         f.write('/* Generated from open.mp includes by extract_omp_natives.py */\n')

@@ -5,6 +5,8 @@
 [native] bool IsValidTextDraw(int textid);
 [native] int PlayerTextDrawGetAlignment(int playerid, int textid);
 [native] int PlayerTextDrawGetBackgroundCol(int playerid, int textid);
+[native, alias("PlayerTextDrawGetBackgroundCol")] int PlayerTextDrawGetBackgroundColor(int playerid, int textid);
+[native, alias("PlayerTextDrawGetBackgroundCol")] int PlayerTextDrawGetBackgroundColour(int playerid, int textid);
 [native] int PlayerTextDrawGetBoxColor(int playerid, int textid);
 [native] int PlayerTextDrawGetColor(int playerid, int textid);
 [native] int PlayerTextDrawGetFont(int playerid, int textid);
@@ -14,6 +16,8 @@
 [native] int PlayerTextDrawGetPreviewModel(int playerid, int textid);
 [native] bool PlayerTextDrawGetPreviewRot(int playerid, int textid, [out] float rotationX, [out] float rotationY, [out] float rotationZ, [out] float zoom);
 [native] bool PlayerTextDrawGetPreviewVehCol(int playerid, int textid, [out] int colour1, [out] int colour2);
+[native, alias("PlayerTextDrawGetPreviewVehCol")] bool PlayerTextDrawGetPreviewVehicleColors(int playerid, int textid, [out] int colour1, [out] int colour2);
+[native, alias("PlayerTextDrawGetPreviewVehCol")] bool PlayerTextDrawGetPreviewVehicleColours(int playerid, int textid, [out] int colour1, [out] int colour2);
 [native] int PlayerTextDrawGetShadow(int playerid, int textid);
 [native] bool PlayerTextDrawGetString(int playerid, int textid, [out] string string_, int stringSize);
 [native] bool PlayerTextDrawGetTextSize(int playerid, int textid, [out] float width, [out] float height);
@@ -21,6 +25,8 @@
 [native] bool PlayerTextDrawIsProportional(int playerid, int textid);
 [native] bool PlayerTextDrawIsSelectable(int playerid, int textid);
 [native] bool PlayerTextDrawSetPos(int playerid, int textid, float x, float y);
+[native, alias("PlayerTextDrawSetPreviewVehCol")] bool PlayerTextDrawSetPreviewVehicleColors(int playerid, int textid, int colour1, int colour2);
+[native, alias("PlayerTextDrawSetPreviewVehCol")] bool PlayerTextDrawSetPreviewVehicleColours(int playerid, int textid, int colour1, int colour2);
 [native] int TextDrawGetAlignment(int textid);
 [native] int TextDrawGetBackgroundColor(int textid);
 [native] int TextDrawGetBoxColor(int textid);
@@ -32,6 +38,7 @@
 [native] int TextDrawGetPreviewModel(int textid);
 [native] bool TextDrawGetPreviewRot(int textid, [out] float rotationX, [out] float rotationY, [out] float rotationZ, [out] float zoom);
 [native] bool TextDrawGetPreviewVehCol(int textid, [out] int colour1, [out] int colour2);
+[native, alias("TextDrawGetPreviewVehCol")] bool TextDrawGetPreviewVehicleColours(int textid, [out] int colour1, [out] int colour2);
 [native] int TextDrawGetShadow(int textid);
 [native] bool TextDrawGetString(int textid, [out] string string_, int stringSize);
 [native] bool TextDrawGetTextSize(int textid, [out] float width, [out] float height);
@@ -39,4 +46,5 @@
 [native] bool TextDrawIsProportional(int textid);
 [native] bool TextDrawIsSelectable(int textid);
 [native] bool TextDrawSetPos(int textid, float x, float y);
+[native, alias("TextDrawSetPreviewVehCol")] bool TextDrawSetPreviewVehicleColours(int textid, int colour1, int colour2);
 [native] bool TextDrawSetStringForPlayer(int textid, int playerid, string format);
